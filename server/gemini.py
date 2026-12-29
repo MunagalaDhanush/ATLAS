@@ -30,7 +30,8 @@ class Model(Protocol):
 
 
 class Gemini:
-    pause = 1.0  # seconds before the second and last try
+    pauses = (1.0, 4.0)  # seconds before the second and the third, last try
+    limit = 50.0  # seconds for all tries together, so that the server can still answer
 
     def __init__(self, key: str, model: str, free: bool, client: httpx.AsyncClient | None = None) -> None:
         self._key, self._model, self.free = key, model, free
@@ -45,13 +46,17 @@ class Gemini:
         }
         client = self._client or httpx.AsyncClient(timeout=25)
         try:
-            try:
+            async with asyncio.timeout(self.limit):
+                for pause in self.pauses:
+                    try:
+                        return await self._once(client, body)
+                    except ModelError as e:
+                        if not e.again:
+                            raise
+                    await asyncio.sleep(pause)
                 return await self._once(client, body)
-            except ModelError as e:
-                if not e.again:
-                    raise
-            await asyncio.sleep(self.pause)
-            return await self._once(client, body)
+        except TimeoutError:
+            raise ModelError("The AI took too long. Try again in a moment.", True) from None
         finally:
             if self._client is None:
                 await client.aclose()
