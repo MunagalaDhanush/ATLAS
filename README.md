@@ -2,7 +2,7 @@
 
 **Find where your customers get stuck.** ATLAS joins calls, branch visits, website and app contacts into one journey per customer. It shows where people get stuck, what that costs, what to fix first, and whether a fix worked.
 
-**Try it: [atlas-journeys.vercel.app](https://atlas-journeys.vercel.app)**. Open the sample bank. There is nothing to install, and data you open stays in your browser.
+**Try it: [atlas-customer-journeys.vercel.app](https://atlas-customer-journeys.vercel.app)**. Open the sample bank. There is nothing to install, and data you open stays in your browser.
 
 ![The home page: four metro lines over a small paper city](docs/images/home.webp)
 
