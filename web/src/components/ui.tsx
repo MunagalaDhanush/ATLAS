@@ -1,0 +1,33 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+const PATHS: Record<string, string> = {
+  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', moon: 'M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12.500l4.500 4.500L19 7.500', warn: 'M12 8v5M12 16.500v.1M12 3l9.500 17h-19z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', plus: 'M12 5v14M5 12h14', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', next: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5M11 6l-6 6 6 6', spark: 'M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z', search: 'M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM15.500 15.500L21 21', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', file: 'M6 3h8l5 5v13H6zM14 3v5h5', up: 'M12 20V9M7 13l5-5 5 5M5 4h14', flat: 'M5 12h14',
+  phone: 'M6 3h4l1.500 5-2.500 1.500a12 12 0 005.500 5.500L16 12.500l5 1.500v4c0 1.500-1 3-3 3C10 21 3 14 3 6c0-2 1.500-3 3-3z', branch: 'M3 10l9-6 9 6M5 10v9M10 10v9M14 10v9M19 10v9M3 20h18', website: 'M3 5h18v14H3zM3 9h18M6 7v.1', app: 'M7 2.500h10v19H7zM11 18.500h2', chat: 'M4 5h16v11H10l-5 4v-4H4z', email: 'M3 6h18v13H3zM3 7l9 7 9-7',
+};
+export const Icon = ({ name, size = 18 }: { name: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name] ?? PATHS.chat} /></svg>;
+/** The logo: four lines that meet in one station. */
+export const Mark = ({ size = 32 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="mark" fill="none" strokeWidth="3.600" strokeLinecap="round"><path d="M3 6h4.500L16 14.500" stroke="var(--phone)" /><path d="M29 6h-4.500L16 14.500" stroke="var(--branch)" /><path d="M3 26h4.500L16 17.500" stroke="var(--website)" /><path d="M29 26h-4.500L16 17.500" stroke="var(--app)" /><circle cx="16" cy="16" r="5.200" fill="var(--panel)" stroke="var(--ink)" strokeWidth="2.800" /></svg>;
+const KNOWN = ['phone', 'branch', 'website', 'app', 'chat', 'email'];
+export const hue = (channel: string) => `var(--${KNOWN.includes(channel) ? channel : 'other'})`;
+/** A channel by its line color, its sign and its name, so that color is never the only clue. */
+export const Channel = ({ id, name, small }: { id: string; name: string; small?: boolean }) => <span className={`channel${small ? ' small' : ''}`} style={{ ['--c' as string]: hue(id) }}><i><Icon name={id} size={small ? 12 : 14} /></i>{name}</span>;
+export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+  const [said, setSaid] = useState(''); useEffect(() => { if (!said) return; const t = setTimeout(() => setSaid(''), 1800); return () => clearTimeout(t); }, [said]);
+  return <button type="button" className="btn quiet" onClick={() => void (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => setSaid('Copied'), () => setSaid('Select the text and copy it'))}><Icon name={said === 'Copied' ? 'check' : 'copy'} size={16} /><span aria-live="polite">{said || label}</span></button>;
+}
+export function Dialog({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose(): void; wide?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null); useEffect(() => { const d = ref.current!, before = document.activeElement as HTMLElement | null; d.showModal(); return () => { d.close(); before?.focus?.(); }; }, []);
+  return <dialog ref={ref} className={`dialog${wide ? ' wide' : ''}`} aria-labelledby="dialog-title" onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}><div><header><h2 id="dialog-title">{title}</h2><button type="button" className="round" aria-label="Close" onClick={onClose}><Icon name="close" /></button></header>{children}</div></dialog>;
+}
+export function Grow({ value, onChange, label, placeholder, onEnter }: { value: string; onChange(v: string): void; label: string; placeholder?: string; onEnter?(): void }) {
+  const ref = useRef<HTMLTextAreaElement>(null); useEffect(() => { const t = ref.current; if (t && !CSS.supports('field-sizing', 'content')) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } }, [value]);
+  return <textarea ref={ref} rows={1} className="grow" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (onEnter && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter(); } }} />;
+}
+export function Sure({ children, onYes, ask = 'Delete?', label, className = 'btn quiet' }: { children: ReactNode; onYes(): void; ask?: string; label?: string; className?: string }) { const [on, setOn] = useState(false); useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 3500); return () => clearTimeout(t); }, [on]); return <button type="button" className={`${className}${on ? ' sure' : ''}`} aria-label={on ? undefined : label} onClick={() => (on ? onYes() : setOn(true))}>{on ? ask : children}</button>; }
+/** A number that only counts when the person has finished typing it. */
+export function NumberBox({ value, onChange, label, before, after, max = 1e7, step }: { value: number; onChange(n: number): void; label: string; before?: string; after?: string; max?: number; step?: number }) {
+  const [text, setText] = useState(String(value)); useEffect(() => setText(String(value)), [value]);
+  const done = () => { const n = Math.min(max, Math.max(0, Number(text.replace(/[^\d.]/g, '')) || 0)); setText(String(n)); if (n !== value) onChange(n); };
+  return <span className="number">{before && <span aria-hidden="true">{before}</span>}<input type="text" inputMode={step ? 'decimal' : 'numeric'} aria-label={label} value={text} onChange={(e) => setText(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } }} />{after && <span aria-hidden="true">{after}</span>}</span>;
+}
+export const Loading = ({ text }: { text: string }) => <div className="loading" role="status"><i />{text}</div>;
+export const useWidth = () => { const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(0); useEffect(() => { const el = ref.current; if (!el) return; const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(el); return () => o.disconnect(); }, []); return [ref, w] as const; };

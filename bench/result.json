@@ -1,0 +1,36 @@
+{
+ "planted": {
+  "banks": 20,
+  "found": {
+   "app_payments": 20,
+   "car_loan_papers": 20,
+   "card_not_really_fixed": 20,
+   "locked_out": 20
+  },
+  "other_findings": 1
+ },
+ "joining": {
+  "pairs_said": 151540,
+  "right": 0.9746,
+  "found": 0.9828
+ },
+ "proof": {
+  "call_back_that_works": {
+   "worked": 20
+  },
+  "menu_that_does_nothing": {
+   "nothing": 20
+  }
+ },
+ "shuffled": {
+  "problem_tests": 100,
+  "with_a_false_problem": 0,
+  "proof_tests": 1000,
+  "with_a_false_proof": 50
+ },
+ "first_version_data": {
+  "journeys": 37671,
+  "problems": [],
+  "stuck": 0.349
+ }
+}

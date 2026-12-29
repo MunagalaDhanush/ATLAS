@@ -1,0 +1,3 @@
+web/src/vendor/** linguist-vendored
+web/public/THIRD_PARTY_NOTICES.txt linguist-documentation
+web/package-lock.json linguist-generated
